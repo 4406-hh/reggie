@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>瑞吉外卖 - 后台管理</title>
+    <style>
+        :root {
+            --yellow: #F7B500;
+            --yellow-dark: #E09E00;
+            --yellow-light: #FFF1B8;
+            --yellow-soft: #FFF9E6;
+            --bg: #FFFBEF;
+            --text: #3F3420;
+            --muted: #8C7A55;
+            --border: #F0E3BC;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        body { font-family: "Microsoft YaHei", system-ui, sans-serif; background: var(--bg); color: var(--text); }
+        header {
+            height: 60px; background: linear-gradient(120deg, #FFE082, #FFC107);
+            display: flex; align-items: center; justify-content: space-between; padding: 0 28px;
+            box-shadow: 0 2px 12px rgba(183, 121, 31, .18); position: relative; z-index: 2;
+        }
+        .logo { font-size: 22px; font-weight: 700; color: #4A3500; letter-spacing: 2px; }
+        .user-area { display: flex; align-items: center; gap: 14px; font-size: 14px; color: #5C4A1E; }
+        .user-area .name { color: #8A5A00; font-weight: 600; }
+        .logout {
+            padding: 6px 16px; border: 1px solid #8A5A00; border-radius: 16px;
+            background: transparent; color: #5C3D00; font-size: 13px; cursor: pointer;
+        }
+        .logout:hover { background: #8A5A00; color: #fff8e1; }
+        .layout { display: flex; min-height: calc(100vh - 60px); }
+        aside { width: 200px; background: #FFFDF6; border-right: 1px solid var(--border); padding: 18px 0; }
+        aside .group-title { padding: 10px 24px 6px; font-size: 12px; color: #B5A276; letter-spacing: 1px; }
+        aside a {
+            display: block; padding: 12px 24px; font-size: 14px; color: #6B5A33;
+            text-decoration: none; border-left: 3px solid transparent;
+        }
+        aside a:hover { background: var(--yellow-soft); color: #9A6700; }
+        aside a.active { border-left-color: var(--yellow); background: var(--yellow-light); color: #8A5A00; font-weight: 600; }
+        main { flex: 1; padding: 26px 30px; min-width: 0; }
+        .panel { background: #fff; border-radius: 12px; padding: 24px 26px; box-shadow: 0 4px 18px rgba(183, 121, 31, .08); }
+        .panel-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 18px; }
+        .panel-head h2 { font-size: 19px; color: #4A3500; }
+        .panel-head .hint { font-size: 13px; color: var(--muted); }
+        .welcome { background: #fff; border-radius: 12px; padding: 30px 34px; box-shadow: 0 4px 18px rgba(183, 121, 31, .08); border-top: 4px solid var(--yellow); }
+        .welcome h1 { font-size: 22px; margin-bottom: 10px; color: #4A3500; }
+        .welcome h1 span { color: #B7791F; }
+        .welcome p { font-size: 14px; color: var(--muted); line-height: 1.9; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-top: 26px; }
+        .stat { background: var(--yellow-soft); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; }
+        .stat b { display: block; font-size: 28px; color: #B7791F; line-height: 1.2; }
+        .stat span { font-size: 13px; color: var(--muted); }
+        .quick { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+        .quick a {
+            padding: 9px 18px; border-radius: 999px; background: var(--yellow); color: #4A3500;
+            font-size: 13px; text-decoration: none; font-weight: 600;
+        }
+        .quick a:hover { background: var(--yellow-dark); }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #F6EDD4; white-space: nowrap; }
+        th { background: #FFF6D6; color: #7A6126; font-weight: 600; font-size: 13px; }
+        tbody tr:hover { background: #FFFCF2; }
+        td.muted { color: var(--muted); }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+        .badge-green { background: #E7F6E7; color: #2F7D32; }
+        .badge-gray { background: #F1EFEA; color: #7C766B; }
+        .badge-yellow { background: var(--yellow-light); color: #8A5A00; }
+        .dish-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+        .dish-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; transition: transform .2s, box-shadow .2s; }
+        .dish-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(183, 121, 31, .16); }
+        .dish-img { height: 160px; background: linear-gradient(135deg, #FFE9A8, #FFD34D); }
+        .dish-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .dish-info { padding: 14px 16px 16px; }
+        .dish-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; font-weight: 600; }
+        .dish-meta { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 8px; }
+        .price { color: #B7791F; font-size: 18px; font-weight: 700; }
+        .cat { font-size: 12px; color: #8A5A00; background: var(--yellow-soft); border: 1px solid var(--border); padding: 2px 9px; border-radius: 999px; }
+        .dish-info p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+        .empty { padding: 54px 20px; text-align: center; border: 1px dashed #EAD9A8; border-radius: 12px; background: #FFFDF6; }
+        .empty-mark { width: 54px; height: 54px; margin: 0 auto 14px; border-radius: 50%; background: var(--yellow-light); border: 3px solid #FFD34D; }
+        .empty p { font-size: 14px; color: var(--muted); }
+        .toast {
+            position: fixed; left: 50%; top: 80px; transform: translateX(-50%);
+            background: var(--yellow); color: #4A3500; font-size: 13px; font-weight: 600;
+            padding: 9px 18px; border-radius: 6px; opacity: 0; transition: opacity .25s;
+            pointer-events: none; z-index: 9;
+        }
+        .toast.show { opacity: 1; }
+        @media (max-width: 760px) {
+            .layout { flex-direction: column; }
+            aside { width: 100%; display: flex; overflow-x: auto; padding: 8px 0; }
+            aside .group-title { display: none; }
+            aside a { white-space: nowrap; border-left: 0; border-bottom: 3px solid transparent; }
+            aside a.active { border-bottom-color: var(--yellow); }
+            main { padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="logo">瑞吉外卖</div>
+    <div class="user-area">
+        <span>欢迎您，<span class="name" id="empName">…</span></span>
+        <button class="logout" onclick="logout()">退出登录</button>
+    </div>
+</header>
+
+<div class="layout">
+    <aside>
+        <div class="group-title">管理菜单</div>
+        <a href="#home" class="active">首页</a>
+        <a href="#employee">员工管理</a>
+        <a href="#category">分类管理</a>
+        <a href="#dish">菜品管理</a>
+        <a href="#setmeal">套餐管理</a>
+        <a href="#order">订单明细</a>
+    </aside>
+    <main>
+        <section id="module-home" class="module">
+            <div class="welcome">
+                <h1>欢迎回来，<span id="empName2">管理员</span></h1>
+                <p>已登录瑞吉外卖后台。员工、分类、菜品、套餐、订单模块均已接入数据库，可直接查看。</p>
+                <div class="stats">
+                    <div class="stat"><b id="stat-employee">0</b><span>员工总数</span></div>
+                    <div class="stat"><b id="stat-dish">0</b><span>在售菜品</span></div>
+                    <div class="stat"><b id="stat-setmeal">0</b><span>套餐总数</span></div>
+                    <div class="stat"><b id="stat-order">0</b><span>订单总数</span></div>
+                </div>
+                <div class="quick">
+                    <a href="#dish">去看菜品</a>
+                    <a href="#category">分类管理</a>
+                    <a href="#order">订单明细</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="module-employee" class="module" hidden>
+            <div class="panel">
+                <div class="panel-head"><h2>员工管理</h2><span class="hint" id="employee-count"></span></div>
+                <div id="employee-body"></div>
+            </div>
+        </section>
+
+        <section id="module-category" class="module" hidden>
+            <div class="panel">
+                <div class="panel-head"><h2>分类管理</h2><span class="hint" id="category-count"></span></div>
+                <div id="category-body"></div>
+            </div>
+        </section>
+
+        <section id="module-dish" class="module" hidden>
+            <div class="panel">
+                <div class="panel-head"><h2>菜品管理</h2><span class="hint" id="dish-count"></span></div>
+                <div id="dish-body"></div>
+            </div>
+        </section>
+
+        <section id="module-setmeal" class="module" hidden>
+            <div class="panel">
+                <div class="panel-head"><h2>套餐管理</h2><span class="hint" id="setmeal-count"></span></div>
+                <div id="setmeal-body"></div>
+            </div>
+        </section>
+
+        <section id="module-order" class="module" hidden>
+            <div class="panel">
+                <div class="panel-head"><h2>订单明细</h2><span class="hint" id="order-count"></span></div>
+                <div id="order-body"></div>
+            </div>
+        </section>
+    </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+    const state = {
+        info: null,
+        employees: [],
+        categories: [],
+        dishes: [],
+        setmeals: [],
+        orders: []
+    };
+
+    const statusText = s => Number(s) === 1 ? '启用' : '禁用';
+    const dishStatusText = s => Number(s) === 1 ? '起售' : '停售';
+    const categoryTypeText = t => Number(t) === 1 ? '菜品分类' : '套餐分类';
+    const orderStatusText = s => ({ 1: '待付款', 2: '待接单', 3: '已接单', 4: '派送中', 5: '已完成', 6: '已取消' }[s] || '未知');
+    const payText = p => Number(p) === 2 ? '支付宝' : '微信支付';
+
+    function esc(v) {
+        return String(v ?? '').replace(/[&<>"']/g, ch => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+    }
+
+    function money(v) {
+        return '¥' + Number(v || 0).toFixed(2);
+    }
+
+    function badge(text, tone) {
+        return `<span class="badge ${tone}">${esc(text)}</span>`;
+    }
+
+    function categoryName(id) {
+        const found = state.categories.find(c => String(c.id) === String(id));
+        return found ? found.name : '未分类';
+    }
+
+    function empty(text) {
+        return `<div class="empty"><div class="empty-mark"></div><p>${esc(text)}</p></div>`;
+    }
+
+    function toast(text) {
+        const t = document.getElementById('toast');
+        t.textContent = text;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 1800);
+    }
+
+    async function api(url) {
+        const res = await fetch(url);
+        const r = await res.json();
+        if (r.code !== 1) {
+            throw new Error(r.msg || '加载失败');
+        }
+        return r.data;
+    }
+
+    async function safeApi(url, fallback) {
+        try {
+            return await api(url);
+        } catch (e) {
+            console.warn('加载失败', url, e.message);
+            return fallback;
+        }
+    }
+
+    async function loadInfo() {
+        try {
+            const r = await fetch('/employee/info').then(res => res.json());
+            if (r.code === 1 && r.data) {
+                state.info = r.data;
+                const name = r.data.name || r.data.username || '管理员';
+                document.getElementById('empName').textContent = name;
+                document.getElementById('empName2').textContent = name;
+                return true;
+            }
+        } catch (e) {
+            /* 未登录或服务未启动，交给下面统一跳转 */
+        }
+        location.href = '/backend/page/login/login.html';
+        return false;
+    }
+
+    async function loadData() {
+        const [employees, categories, dishes, setmeals, orders] = await Promise.all([
+            safeApi('/employee/list', []),
+            safeApi('/category/list', []),
+            safeApi('/dish/list', []),
+            safeApi('/setmeal/list', []),
+            safeApi('/order/list', [])
+        ]);
+        state.employees = employees || [];
+        state.categories = categories || [];
+        state.dishes = dishes || [];
+        state.setmeals = setmeals || [];
+        state.orders = orders || [];
+    }
+
+    function renderHome() {
+        document.getElementById('stat-employee').textContent = state.employees.length;
+        document.getElementById('stat-dish').textContent = state.dishes.length;
+        document.getElementById('stat-setmeal').textContent = state.setmeals.length;
+        document.getElementById('stat-order').textContent = state.orders.length;
+    }
+
+    function renderEmployee() {
+        document.getElementById('employee-count').textContent = `共 ${state.employees.length} 人`;
+        const body = document.getElementById('employee-body');
+        if (!state.employees.length) {
+            body.innerHTML = empty('暂无员工数据');
+            return;
+        }
+        const rows = state.employees.map(e => `
+            <tr>
+                <td>${esc(e.name)}</td>
+                <td>${esc(e.username)}</td>
+                <td>${esc(e.phone || '-')}</td>
+                <td>${esc(e.sex || '-')}</td>
+                <td>${badge(statusText(e.status), Number(e.status) === 1 ? 'badge-green' : 'badge-gray')}</td>
+                <td class="muted">${esc(e.createTime || '-')}</td>
+            </tr>`).join('');
+        body.innerHTML = `
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>姓名</th><th>账号</th><th>手机号</th><th>性别</th><th>状态</th><th>创建时间</th></tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            </div>`;
+    }
+
+    function renderCategory() {
+        document.getElementById('category-count').textContent = `共 ${state.categories.length} 个`;
+        const body = document.getElementById('category-body');
+        if (!state.categories.length) {
+            body.innerHTML = empty('暂无分类数据');
+            return;
+        }
+        const rows = state.categories.map(c => `
+            <tr>
+                <td>${esc(c.name)}</td>
+                <td>${badge(categoryTypeText(c.type), 'badge-yellow')}</td>
+                <td>${esc(c.sort)}</td>
+                <td class="muted">${esc(c.createTime || '-')}</td>
+            </tr>`).join('');
+        body.innerHTML = `
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>分类名称</th><th>类型</th><th>排序</th><th>创建时间</th></tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            </div>`;
+    }
+
+    function renderDish() {
+        document.getElementById('dish-count').textContent = `共 ${state.dishes.length} 道菜`;
+        const body = document.getElementById('dish-body');
+        if (!state.dishes.length) {
+            body.innerHTML = empty('暂无菜品数据');
+            return;
+        }
+        const cards = state.dishes.map(d => {
+            const img = d.image
+                ? `<img src="/backend/images/${encodeURIComponent(d.image)}" alt="${esc(d.name)}" onerror="this.style.display='none'">`
+                : '';
+            return `
+                <article class="dish-card">
+                    <div class="dish-img">${img}</div>
+                    <div class="dish-info">
+                        <div class="dish-title">
+                            <span>${esc(d.name)}</span>
+                            ${badge(dishStatusText(d.status), Number(d.status) === 1 ? 'badge-green' : 'badge-gray')}
+                        </div>
+                        <div class="dish-meta">
+                            <span class="price">${money(d.price)}</span>
+                            <span class="cat">${esc(categoryName(d.categoryId))}</span>
+                        </div>
+                        <p>${esc(d.description || '暂无描述')}</p>
+                    </div>
+                </article>`;
+        }).join('');
+        body.innerHTML = `<div class="dish-grid">${cards}</div>`;
+    }
+
+    function renderSetmeal() {
+        document.getElementById('setmeal-count').textContent = `共 ${state.setmeals.length} 个`;
+        const body = document.getElementById('setmeal-body');
+        if (!state.setmeals.length) {
+            body.innerHTML = empty('暂无套餐数据，可在套餐模块补充后查看');
+            return;
+        }
+        const rows = state.setmeals.map(m => `
+            <tr>
+                <td>${esc(m.name)}</td>
+                <td>${esc(categoryName(m.categoryId))}</td>
+                <td>${money(m.price)}</td>
+                <td>${esc(m.code || '-')}</td>
+                <td>${badge(dishStatusText(m.status), Number(m.status) === 1 ? 'badge-green' : 'badge-gray')}</td>
+            </tr>`).join('');
+        body.innerHTML = `
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>套餐名称</th><th>分类</th><th>价格</th><th>编码</th><th>状态</th></tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            </div>`;
+    }
+
+    function renderOrder() {
+        document.getElementById('order-count').textContent = `共 ${state.orders.length} 单`;
+        const body = document.getElementById('order-body');
+        if (!state.orders.length) {
+            body.innerHTML = empty('暂无订单数据，用户下单后会在这里显示');
+            return;
+        }
+        const rows = state.orders.map(o => `
+            <tr>
+                <td>${esc(o.number || '-')}</td>
+                <td>${esc(o.userName || '-')}</td>
+                <td>${esc(o.phone || '-')}</td>
+                <td>${esc(o.consignee || '-')}</td>
+                <td>${money(o.amount)}</td>
+                <td>${esc(payText(o.payMethod))}</td>
+                <td>${badge(orderStatusText(o.status), 'badge-yellow')}</td>
+                <td class="muted">${esc(o.orderTime || '-')}</td>
+            </tr>`).join('');
+        body.innerHTML = `
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>订单号</th><th>下单人</th><th>手机号</th><th>收货人</th><th>金额</th><th>支付方式</th><th>状态</th><th>下单时间</th></tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            </div>`;
+    }
+
+    const renderers = {
+        home: renderHome,
+        employee: renderEmployee,
+        category: renderCategory,
+        dish: renderDish,
+        setmeal: renderSetmeal,
+        order: renderOrder
+    };
+
+    function navigate() {
+        const module = location.hash.replace('#', '') || 'home';
+        const current = renderers[module] ? module : 'home';
+        document.querySelectorAll('aside a').forEach(a => {
+            a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+        });
+        document.querySelectorAll('.module').forEach(sec => {
+            sec.hidden = sec.id !== 'module-' + current;
+        });
+        renderers[current]();
+    }
+
+    async function logout() {
+        await fetch('/employee/logout', { method: 'POST' });
+        location.href = '/backend/page/login/login.html';
+    }
+
+    window.addEventListener('hashchange', navigate);
+
+    (async function init() {
+        if (!(await loadInfo())) {
+            return;
+        }
+        await loadData();
+        navigate();
+        const failed = !state.employees.length && !state.dishes.length;
+        if (failed) {
+            toast('部分数据加载失败，请确认服务已启动');
+        }
+    })();
+</script>
+</body>
+</html>

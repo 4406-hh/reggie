@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>瑞吉外卖 - 员工登录</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            height: 100vh; display: flex; align-items: center; justify-content: center;
+            font-family: "Microsoft YaHei", system-ui, sans-serif;
+            background: linear-gradient(120deg, #FFF4CC 0%, #FFFBEF 55%, #FFE9A8 100%);
+        }
+        .login-box {
+            width: 820px; height: 470px; background: #fff; border-radius: 14px;
+            box-shadow: 0 18px 44px rgba(183, 121, 31, .22);
+            display: flex; overflow: hidden;
+        }
+        .brand {
+            width: 46%; background: linear-gradient(160deg, #FFC107, #E09E00);
+            color: #4A3500; padding: 56px 40px; display: flex; flex-direction: column;
+            justify-content: center;
+        }
+        .brand .logo { font-size: 36px; font-weight: 700; letter-spacing: 3px; white-space: nowrap; }
+        .brand .en { margin-top: 6px; font-size: 13px; letter-spacing: 2px; opacity: .8; }
+        .brand .desc { margin-top: 28px; font-size: 13px; line-height: 1.9; opacity: .85; }
+        .form { flex: 1; padding: 52px 56px 34px; display: flex; flex-direction: column; }
+        .form h2 { font-size: 22px; color: #4A3500; margin-bottom: 6px; }
+        .form p.tip { font-size: 13px; color: #A08B5C; margin-bottom: 28px; }
+        .field { margin-bottom: 20px; }
+        .field label { display: block; font-size: 13px; color: #6B5A33; margin-bottom: 8px; }
+        .field input {
+            width: 100%; height: 42px; padding: 0 14px; font-size: 14px; color: #3F3420;
+            border: 1px solid #EAD9A8; border-radius: 6px; outline: none; transition: border-color .2s, box-shadow .2s;
+        }
+        .field input:focus { border-color: #F7B500; box-shadow: 0 0 0 3px rgba(247, 181, 0, .18); }
+        .btn-login {
+            width: 100%; height: 44px; margin-top: 8px; border: 0; border-radius: 6px;
+            background: #F7B500; color: #4A3500; font-size: 16px; font-weight: 600; letter-spacing: 8px;
+            cursor: pointer; transition: background .2s;
+        }
+        .btn-login:hover { background: #E09E00; }
+        .btn-login:disabled { background: #FFE082; color: #A08B5C; cursor: not-allowed; }
+        .msg { min-height: 22px; margin-top: 12px; font-size: 13px; color: #D93026; }
+        .switch { margin-top: auto; padding-top: 18px; font-size: 13px; color: #A08B5C; text-align: center; }
+        .switch a { color: #B7791F; font-weight: 600; text-decoration: none; }
+        .switch a:hover { text-decoration: underline; }
+        .footer { position: fixed; bottom: 18px; width: 100%; text-align: center; font-size: 12px; color: #B5A276; }
+    </style>
+</head>
+<body>
+<div class="login-box">
+    <div class="brand">
+        <div class="logo">瑞吉外卖</div>
+        <div class="en">REGGIE TAKEOUT</div>
+        <div class="desc">后台管理系统<br>员工登录后可查看分类、菜品、套餐、订单等数据</div>
+    </div>
+    <div class="form">
+        <h2>员工登录</h2>
+        <p class="tip">请输入员工账号和密码</p>
+        <form id="loginForm" onsubmit="return false;">
+            <div class="field">
+                <label>用户名</label>
+                <input id="username" type="text" value="admin" autocomplete="username">
+            </div>
+            <div class="field">
+                <label>密码</label>
+                <input id="password" type="password" value="123456" autocomplete="current-password">
+            </div>
+            <button id="loginBtn" class="btn-login" type="submit">登录</button>
+            <div id="msg" class="msg"></div>
+        </form>
+        <div class="switch">用户点餐？<a href="/front/page/login/login.html">手机号验证码登录</a></div>
+    </div>
+</div>
+<div class="footer">Copyright © 2026 瑞吉外卖 · 教学演示</div>
+
+<script>
+    const msg = document.getElementById('msg');
+    const btn = document.getElementById('loginBtn');
+
+    document.getElementById('loginForm').addEventListener('submit', async () => {
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+        if (!username || !password) {
+            msg.textContent = '用户名和密码不能为空';
+            return;
+        }
+        msg.textContent = '';
+        btn.disabled = true;
+        btn.textContent = '登录中…';
+        try {
+            const res = await fetch('/employee/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const r = await res.json();
+            if (r.code === 1) {
+                window.location.href = '/backend/index.html';
+            } else {
+                msg.textContent = r.msg || '登录失败';
+            }
+        } catch (e) {
+            msg.textContent = '网络异常，请确认服务已启动';
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '登录';
+        }
+    });
+</script>
+</body>
+</html>
